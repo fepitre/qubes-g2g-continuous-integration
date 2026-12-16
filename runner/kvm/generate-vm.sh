@@ -45,7 +45,7 @@ done
 
 VM_TYPE="${1:-}"
 if [ -z "$VM_TYPE" ]; then
-    echo "Usage: $0 [--debug] [--mirror URL] <fedora|debian|qubesos|qubesos-debian> [version] [/var/lib/libvirt/images/image.qcow2]"
+    echo "Usage: $0 [--debug] [--mirror URL] <fedora|debian|qubesos|qubesos-debian|xcpng> [version] [/var/lib/libvirt/images/image.qcow2]"
     exit 1
 fi
 
@@ -276,6 +276,15 @@ generate_qubesos() {
     "$SCRIPT_DIR/set-netvm-offload.sh" "$qubes_image"
 }
 
+# The image comes with the gitlab-runner user, only the key is host specific
+generate_xcpng() {
+    local xcpng_image="$1"
+    local ssh_pub_key="$2"
+
+    virt-customize -a "$xcpng_image" \
+        --ssh-inject "gitlab-runner:file:$ssh_pub_key"
+}
+
 #
 # Main
 #
@@ -345,8 +354,28 @@ case "$VM_TYPE" in
             generate_qubesos '$OUTPUT_IMAGE' '$SSH_PUB_KEY' '$VERSION'
         "
         ;;
+    xcpng)
+        VERSION="${2:-8.3}"
+        SOURCE_IMAGE="${3:-}"
+        if [ -z "$SOURCE_IMAGE" ] || [ ! -f "$SOURCE_IMAGE" ]; then
+            echo "xcpng needs a local image: $0 xcpng <version> <image.qcow2>"
+            exit 1
+        fi
+        OUTPUT_IMAGE="$VM_IMAGES_PATH/xcpng_${VERSION}.qcow2"
+        SYMLINK="$VM_IMAGES_PATH/xcpng.qcow2"
+        VERSION_GLOB="xcpng_*.qcow2"
+        if [ "$(realpath "$SOURCE_IMAGE")" != "$(realpath -m "$OUTPUT_IMAGE")" ]; then
+            cp --sparse=always "$SOURCE_IMAGE" "$OUTPUT_IMAGE"
+        fi
+        chown gitlab-runner:gitlab-runner "$OUTPUT_IMAGE"
+        sudo -u gitlab-runner bash -c "
+            $LIBGUESTFS_EXTRA_VARS
+            $(declare -f generate_xcpng)
+            generate_xcpng '$OUTPUT_IMAGE' '$SSH_PUB_KEY'
+        "
+        ;;
     *)
-        echo "Unknown VM type: $VM_TYPE. Use 'fedora', 'debian', 'qubesos', or 'qubesos-debian'."
+        echo "Unknown VM type: $VM_TYPE. Use 'fedora', 'debian', 'qubesos', 'qubesos-debian', or 'xcpng'."
         exit 1
         ;;
 esac

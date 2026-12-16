@@ -9,7 +9,7 @@ set -eo pipefail
 VM_IMAGES_PATH="/var/lib/libvirt/images"
 
 # Translate a docker-style image reference (fedora:42, qubesos:4.3,
-# qubesos:4.3-debian, debian, ...) into the on-disk qcow2 filename
+# qubesos:4.3-debian, debian, xcpng:8.3, ...) into the on-disk qcow2 filename
 # produced by generate-vm.sh. Empty tag means the versionless symlink
 # (which itself points at the highest version on disk). Returns 1 on
 # unknown distro so the caller can fall back to literal filename
@@ -49,6 +49,13 @@ resolve_vm_image() {
                 echo "${prefix}_${version}_64bit_stable.qcow2"
             else
                 echo "${prefix}_64bit_stable.qcow2"
+            fi
+            ;;
+        xcpng)
+            if [ -n "$tag" ]; then
+                echo "xcpng_${tag}.qcow2"
+            else
+                echo "xcpng.qcow2"
             fi
             ;;
         *)

@@ -100,6 +100,10 @@ sudo ./generate-vm.sh qubesos-debian 4.2
 sudo ./generate-vm.sh qubesos 4.3 /var/lib/libvirt/images/my-qubes.qcow2
 sudo ./generate-vm.sh qubesos-debian 4.3 /var/lib/libvirt/images/my-qubes-debian.qcow2
 
+# XCP-ng (default version: 8.3) - needs a local image built elsewhere, with a
+# gitlab-runner user; the image is copied and gets the runner SSH key
+sudo ./generate-vm.sh xcpng 8.3 /path/to/xcp-ng-8.3.qcow2
+
 # Enable verbose libguestfs output
 sudo ./generate-vm.sh --debug fedora
 
@@ -152,6 +156,7 @@ Output images and their versionless symlinks in `/var/lib/libvirt/images/`:
 | `debian` | `gitlab-runner-debian-13.qcow2` | `gitlab-runner-debian.qcow2` |
 | `qubesos` | `qubes_4.3_64bit_stable.qcow2` | `qubes_64bit_stable.qcow2` |
 | `qubesos-debian` | `qubes_debian_4.3_64bit_stable.qcow2` | `qubes_debian_64bit_stable.qcow2` |
+| `xcpng` | `xcpng_8.3.qcow2` | `xcpng.qcow2` |
 
 ## Selecting a base image in a CI job
 
@@ -176,6 +181,8 @@ The `kvm` runner reads the `VM_IMAGE` job variable. Two forms are accepted:
    | `qubesos:4.3` | `qubes_4.3_64bit_stable.qcow2` |
    | `qubesos:debian` | `qubes_debian_64bit_stable.qcow2` |
    | `qubesos:4.3-debian` | `qubes_debian_4.3_64bit_stable.qcow2` |
+   | `xcpng` | `xcpng.qcow2` (highest version symlink) |
+   | `xcpng:8.3` | `xcpng_8.3.qcow2` |
 
 2. **Literal filename** (backward compatible):
 

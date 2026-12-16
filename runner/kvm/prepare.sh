@@ -40,10 +40,18 @@ if [[ "$CUSTOM_ENV_VM_IMAGE" =~ ^qubes ]]; then
   )
   VM_CPU="${CUSTOM_ENV_VM_VCPUS:-4}"
   VM_MEMORY="${CUSTOM_ENV_VM_MEMORY:-16384}"
+  VM_DISK="${VM_IMAGE}"
+elif [[ "$CUSTOM_ENV_VM_IMAGE" =~ ^xcpng ]]; then
+  # dom0 is installed on a SATA disk, and nested guests need the memory
+  EXTRA_OPTS=()
+  VM_CPU="${CUSTOM_ENV_VM_VCPUS:-4}"
+  VM_MEMORY="${CUSTOM_ENV_VM_MEMORY:-16384}"
+  VM_DISK="${VM_IMAGE},bus=sata"
 else
   EXTRA_OPTS=()
   VM_CPU="${CUSTOM_ENV_VM_VCPUS:-4}"
   VM_MEMORY="${CUSTOM_ENV_VM_MEMORY:-8192}"
+  VM_DISK="${VM_IMAGE}"
 fi
 
 echo "Extra options: ${EXTRA_OPTS[*]}"
@@ -51,7 +59,7 @@ echo "Extra options: ${EXTRA_OPTS[*]}"
 virt-install \
     --name "$VM_ID" \
     --os-variant "${CUSTOM_ENV_VM_OS_VARIANT:-fedora41}" \
-    --disk       "${VM_IMAGE}" \
+    --disk       "${VM_DISK}" \
     --import \
     --vcpus      "${VM_CPU}" \
     --ram        "${VM_MEMORY}" \
