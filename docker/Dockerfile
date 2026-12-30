@@ -1,4 +1,4 @@
-FROM debian:bullseye-slim
+FROM debian:trixie-slim
 MAINTAINER Frédéric Pierret <frederic@invisiblethingslab.com>
 
 ENV DEBIAN_FRONTEND=noninteractive
